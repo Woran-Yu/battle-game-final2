@@ -157,7 +157,7 @@ int main() {
 }
     */
 
-
+/*
     #include <iostream>
 #include <vector>
 #include <limits>
@@ -249,6 +249,80 @@ int main() {
     std::cout << "\n--- Final Battle Summary ---" << std::endl;
     hero.displayStatus();
     for (auto e : enemies) e->displayStatus();
+
+    return 0;
+}
+
+
+*/
+
+
+#include "Player.h"
+#include "Enemy.h"
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+
+int main() {
+    srand(time(nullptr));
+
+    Player player("Lucas", 120, 30, "Warrior", 30);
+    Enemy goblin("Goblin", 80, 10, "Beast");
+    Enemy orc("Orc", 100, 15, "Brute");
+
+    int turnCount = 0;
+
+    std::cout << "\n=== TURN-BASED BATTLE SYSTEM ===\n";
+
+    while (player.getHealth() > 0 && (goblin.getHealth() > 0 || orc.getHealth() > 0)) {
+        turnCount++;
+        std::cout << "\n--- Turn " << turnCount << " ---\n";
+        player.displayStatus();
+        goblin.displayStatus();
+        orc.displayStatus();
+
+        std::cout << "\nChoose action:\n";
+        std::cout << "1. Normal Attack\n";
+        std::cout << "2. Use Skill (20 MP)\n";
+        std::cout << "3. Rest (+10 MP)\n";
+        std::cout << "Choice: ";
+
+        int choice;
+        std::cin >> choice;
+
+        Enemy* target = (goblin.getHealth() > 0) ? &goblin : &orc;
+
+        if (choice == 2)
+            player.specialAttack(*target);
+        else if (choice == 3)
+            player.recoverMP(10);
+        else {
+            int base = player.getAttackPower();
+            int damage = base + (rand() % 11 - 5);  // ±5 浮动
+            std::cout << player.getName() << " attacks " << target->getName()
+                      << " for " << damage << " damage!\n";
+            target->takeDamage(damage);
+            player.addDamage(damage);
+        }
+
+        if (target->getHealth() > 0)
+            target->attack(player);
+
+        if (player.getHealth() <= 0) {
+            std::cout << "\nLucas has fallen. Game Over.\n";
+            break;
+        }
+    }
+
+    std::cout << "\n=== BATTLE RESULTS ===\n";
+    std::cout << "Total Turns: " << turnCount << "\n";
+    std::cout << "Total Damage Dealt: " << player.getTotalDamage() << "\n";
+    std::cout << "Final HP: " << player.getHealth() << "\n";
+
+    if (player.getHealth() > 0)
+        std::cout << "🏆 Victory! All enemies defeated!\n";
+    else
+        std::cout << "💀 Defeat.\n";
 
     return 0;
 }

@@ -11,16 +11,15 @@ protected:
     int attackPower;
 
 public:
-    Character(const std::string& n, int h, int a)
-        : name(n), health(h), attackPower(a) {}
-
+    Character(const std::string& n, int h, int a);
     virtual ~Character() = default;
-
-    virtual void displayStatus() const = 0;
-    virtual void attack(Character& target) = 0;
-
-    void takeDamage(int dmg);
+    virtual void attack(Character& target);
+    virtual void displayStatus() const;
     std::string getName() const;
-    int getHealth() const { return health; }
+    int getHealth() const;
+    int getAttackPower() const;
+    void takeDamage(int dmg);
+    bool isAlive() const;
 };
+
 #endif
